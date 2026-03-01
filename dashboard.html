@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loan Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body{
+            margin:0;
+            font-family:Arial;
+            background:linear-gradient(to right,#dbe9ff,#eef5ff);
+        }
+
+        .container{
+            display:flex;
+            height:100vh;
+        }
+
+        /* LEFT SIDE */
+        .left{
+            width:50%;
+            padding:30px;
+            background:white;
+            overflow:auto;
+        }
+
+        .left h2{
+            text-align:center;
+        }
+
+        .info{
+            margin:10px 0;
+            font-size:16px;
+        }
+
+        /* Smaller Pie Chart */
+        #pieChart{
+            width:250px !important;
+            height:250px !important;
+            display:block;
+            margin:20px auto;
+        }
+
+        /* Bar Chart */
+        #barChart{
+            margin-top:30px;
+        }
+
+        /* RIGHT SIDE */
+        .right{
+            width:50%;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .result-card{
+            width:70%;
+            padding:40px;
+            text-align:center;
+            border-radius:15px;
+            color:white;
+            box-shadow:0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .approved{
+            background:linear-gradient(to right,#00c853,#69f0ae);
+        }
+
+        .rejected{
+            background:linear-gradient(to right,#d50000,#ff5252);
+        }
+
+        button{
+            margin-top:20px;
+            padding:10px 20px;
+            border:none;
+            border-radius:8px;
+            background:white;
+            color:black;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- LEFT DASHBOARD -->
+    <div class="left">
+        <h2>Applicant Dashboard</h2>
+
+        <div class="info"><strong>Income:</strong> ₹<span id="income"></span></div>
+        <div class="info"><strong>Loan Amount:</strong> ₹<span id="loan"></span></div>
+        <div class="info"><strong>Loan Term:</strong> <span id="term"></span> months</div>
+        <div class="info"><strong>Credit:</strong> <span id="credit"></span></div>
+
+        <canvas id="pieChart"></canvas>
+        <canvas id="barChart"></canvas>
+    </div>
+
+    <!-- RIGHT RESULT -->
+    <div class="right">
+        <div class="result-card" id="resultCard">
+            <h2 id="status"></h2>
+            <p id="reason"></p>
+            <button id="applyBtn" onclick="goBack()">Apply Again</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+function goBack(){
+    window.location.href="main.html";
+}
+
+let stored = JSON.parse(localStorage.getItem("loanResult"));
+
+let form = stored.form;
+let result = stored.result;
+document.getElementById("income").innerText = form.ApplicantIncome;
+document.getElementById("loan").innerText = form.LoanAmount;
+document.getElementById("term").innerText = form.Loan_Amount_Term;
+document.getElementById("credit").innerText = form.Credit_History == 1 ? "Good" : "Bad";
+document.getElementById("status").innerText = result.status;
+document.getElementById("reason").innerText = result.reason;
+if(result.status === "Approved"){
+    document.getElementById("resultCard").classList.add("approved");
+    document.getElementById("applyBtn").style.display = "none";
+}else{
+    document.getElementById("resultCard").classList.add("rejected");
+}
+new Chart(document.getElementById("pieChart"), {
+    type: "pie",
+    data: {
+        labels: ["Income", "Loan Amount"],
+        datasets: [{
+            data: [form.ApplicantIncome, form.LoanAmount],
+            backgroundColor: ["#4a90e2", "#ff5252"]
+        }]
+    },
+    options:{
+        responsive:false
+    }
+});
+new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: {
+        labels: ["Income", "Loan", "Term"],
+        datasets: [{
+            label: "Financial Overview",
+            data: [form.ApplicantIncome, form.LoanAmount, form.Loan_Amount_Term],
+            backgroundColor: ["#4a90e2","#ff5252","#00c853"]
+        }]
+    },
+    options:{
+        responsive:true
+    }
+});
+
+</script>
+
+</body>
+</html>
